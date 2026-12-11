@@ -1,4 +1,4 @@
-# Banking System (Java)
+# Banking System
 
 A simple console-based Banking System developed using Java. This application allows users to check their account balance, deposit money, withdraw money, and view transaction history through a menu-driven interface. It demonstrates fundamental Java programming concepts, including conditional statements, loops, methods, ArrayLists, date and time handling, and user input handling.
 
