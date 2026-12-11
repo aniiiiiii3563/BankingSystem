@@ -1,8 +1,7 @@
-
 // A simple demonstration of banking system in java -->
 /**
  * @author (Aniruddha Roy)
- * @version (v2.1)
+ * @version (v2.2)
  * https://github.com/aniiiiiii3563
  */
 
@@ -19,7 +18,6 @@ public class BankingSystem {
     static ArrayList<Double> amounts = new ArrayList<>();
 
     public static void main(String[] args) {
-        int ch;
         double balance = 0.0;
         boolean isRunning = true;
 
@@ -35,12 +33,18 @@ public class BankingSystem {
             System.out.println("**************");
 
             System.out.print("Enter your choice(1-5): ");
-            ch = sc.nextInt();
+
+            int ch;
+            try {
+                ch = sc.nextInt();
+            } catch(Exception e) {
+                sc.nextLine();          // throw away the wrong input
+                System.out.println("Please enter a number from 1 to 5.");
+                continue;
+            }
 
             switch(ch) {
                 case 1:
-                    System.out.print("Fetching account balance");
-                    delayAnimation(2);
                     showBalance(balance);
                     break;
 
@@ -53,14 +57,10 @@ public class BankingSystem {
                     break;
 
                 case 4:
-                    System.out.print("Fetching transaction history");
-                    delayAnimation(5);
-                    transactionType();
+                    showHistory();
                     break;
 
                 case 5:
-                    System.out.print("Closing your account session");
-                    delayAnimation(4);
                     isRunning = false;
                     break;
 
@@ -72,86 +72,77 @@ public class BankingSystem {
         System.out.println("**************************************");
         System.out.println("    Thank You for banking with us!    ");
         System.out.println("**************************************");
-
-        sc.close();
     }
 
-    // Delay animation
-    static void delayAnimation(int seconds) {
-        for(int i = 0; i < seconds; i++) {
-            try {
-                Thread.sleep(1000);
-                System.out.print(".");
-            } catch(InterruptedException e) {
-                System.out.println("Operation interrupted!");
-            }
-        }
-        System.out.println("\n");
-    }
-    
     //Balance
     static void showBalance(double balance) {
-        System.out.println("**************");
-        System.out.printf("Current Balance: ₹%.2f%n", balance);
+        System.out.printf("Current Balance: Rs.%.2f%n", balance);
     }
 
     //Deposit
     static double deposit() {
-        System.out.print("Enter an amount to be deposited: ₹");
-        double amount = sc.nextDouble();
+        System.out.print("Enter an amount to be deposited: Rs.");
 
-        if(amount < 0) {
-            System.out.println("Amount can't be negative!");
+        double amount;
+        try {
+            amount = sc.nextDouble();
+        } catch(Exception e) {
+            sc.nextLine();
+            System.out.println("Please enter a valid amount!");
             return 0;
-        } else if(amount == 0.00) {
-            System.out.println("Amount can't be zero!");
-            return 0;
-        } else {
-            System.out.print("Processing deposit");
-            delayAnimation(1);
-
-            System.out.printf("₹%.2f has been deposited successfully!%n", amount);
-
-            dateTime.add(LocalDateTime.now());
-            transactionType.add("Deposit");
-            amounts.add(amount);
-
-            return amount;
         }
+
+        // this one check covers zero, negative numbers and NaN
+        if(!(amount > 0)) {
+            System.out.println("Amount must be more than zero!");
+            return 0;
+        }
+
+        System.out.printf("Rs.%.2f has been deposited successfully!%n", amount);
+
+        dateTime.add(LocalDateTime.now());
+        transactionType.add("Deposit");
+        amounts.add(amount);
+
+        return amount;
     }
 
     //Withdraw
     static double withdraw(double balance) {
-        System.out.print("Enter an amount to be withdrawn: ₹");
-        double amount = sc.nextDouble();
+        System.out.print("Enter an amount to be withdrawn: Rs.");
+
+        double amount;
+        try {
+            amount = sc.nextDouble();
+        } catch(Exception e) {
+            sc.nextLine();
+            System.out.println("Please enter a valid amount!");
+            return 0;
+        }
+
+        if(!(amount > 0)) {
+            System.out.println("Amount must be more than zero!");
+            return 0;
+        }
 
         if(amount > balance) {
             System.out.println("Insufficient Balance!");
             return 0;
-        } else if(amount < 0) {
-            System.out.println("Amount can't be negative!");
-            return 0;
-        } else if(amount == 0.00) {
-            System.out.println("Amount can't be zero!");
-            return 0;
-        } else {
-            System.out.print("Processing withdrawal");
-            delayAnimation(1);
-
-            System.out.printf("₹%.2f has been withdrawn successfully!%n", amount);
-
-            dateTime.add(LocalDateTime.now());
-            transactionType.add("Withdraw");
-            amounts.add(amount);
-
-            return amount;
         }
+
+        System.out.printf("Rs.%.2f has been withdrawn successfully!%n", amount);
+
+        dateTime.add(LocalDateTime.now());
+        transactionType.add("Withdraw");
+        amounts.add(amount);
+
+        return amount;
     }
 
     //Transaction History
-    static void transactionType() {
+    static void showHistory() {
         DateTimeFormatter formatter =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+            DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
 
         System.out.println("************************** TRANSACTION HISTORY **************************");
 
@@ -162,7 +153,7 @@ public class BankingSystem {
                 "Transaction ID", "Date & Time", "Transaction Type", "Amount");
 
             for(int i = 0; i < dateTime.size(); i++) {
-                System.out.printf("%-15d %-20s %-20s ₹%.2f%n",
+                System.out.printf("%-15d %-20s %-20s Rs.%.2f%n",
                     i + 1,
                     dateTime.get(i).format(formatter),
                     transactionType.get(i),
