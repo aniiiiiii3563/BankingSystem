@@ -1,7 +1,7 @@
 // A simple demonstration of banking system in java -->
 /**
  * @author (Aniruddha Roy)
- * @version (v2.2)
+ * @version (v2.5)
  * https://github.com/aniiiiiii3563
  */
 
@@ -28,8 +28,10 @@ public class BankingSystem {
             System.out.println("1. Balance");
             System.out.println("2. Deposit");
             System.out.println("3. Withdraw");
-            System.out.println("4. Transaction History");
-            System.out.println("5. Exit");
+            System.out.println("4. Exit");
+            System.out.println("______________");
+            System.out.println("5. Transaction History");
+            System.out.println("6. Mini Statement");
             System.out.println("**************");
 
             System.out.print("Enter your choice(1-5): ");
@@ -57,17 +59,23 @@ public class BankingSystem {
                     break;
 
                 case 4:
-                    showHistory();
+                    isRunning = false;
                     break;
 
                 case 5:
-                    isRunning = false;
+                    showHistory(0);
+                    break;
+                    
+                case 6: 
+                    showHistory(5);
                     break;
 
                 default:
                     System.out.println("Invalid Choice!");
             }
         }
+        
+        System.out.println("Closing your account session...");
 
         System.out.println("**************************************");
         System.out.println("    Thank You for banking with us!    ");
@@ -76,12 +84,13 @@ public class BankingSystem {
 
     //Balance
     static void showBalance(double balance) {
-        System.out.printf("Current Balance: Rs.%.2f%n", balance);
+        System.out.println("Fetching your balance...");
+        System.out.printf("Current Balance: Rs. %.2f%n", balance);
     }
 
     //Deposit
     static double deposit() {
-        System.out.print("Enter an amount to be deposited: Rs.");
+        System.out.print("Enter an amount to be deposited: Rs. ");
 
         double amount;
         try {
@@ -98,7 +107,7 @@ public class BankingSystem {
             return 0;
         }
 
-        System.out.printf("Rs.%.2f has been deposited successfully!%n", amount);
+        System.out.printf("Rs. %.2f has been deposited successfully!%n", amount);
 
         dateTime.add(LocalDateTime.now());
         transactionType.add("Deposit");
@@ -109,7 +118,7 @@ public class BankingSystem {
 
     //Withdraw
     static double withdraw(double balance) {
-        System.out.print("Enter an amount to be withdrawn: Rs.");
+        System.out.print("Enter an amount to be withdrawn: Rs. ");
 
         double amount;
         try {
@@ -130,7 +139,7 @@ public class BankingSystem {
             return 0;
         }
 
-        System.out.printf("Rs.%.2f has been withdrawn successfully!%n", amount);
+        System.out.printf("Rs. %.2f has been withdrawn successfully!%n", amount);
 
         dateTime.add(LocalDateTime.now());
         transactionType.add("Withdraw");
@@ -140,25 +149,35 @@ public class BankingSystem {
     }
 
     //Transaction History
-    static void showHistory() {
-        DateTimeFormatter formatter =
-            DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
-
-        System.out.println("************************** TRANSACTION HISTORY **************************");
-
+    static void showHistory(int lastN) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+        
+        if(lastN > 0) {
+            System.out.println("Fetching your mini statement...");
+            System.out.println("**************************** MINI STATEMENT *****************************");
+        } else {
+            System.out.println("Fetching your transaction history...");
+            System.out.println("************************** TRANSACTION HISTORY **************************");
+        }
+        
         if(dateTime.size() == 0) {
             System.out.println("No transactions available!");
-        } else {
-            System.out.printf("%-15s %-20s %-20s %s%n",
-                "Transaction ID", "Date & Time", "Transaction Type", "Amount");
-
-            for(int i = 0; i < dateTime.size(); i++) {
-                System.out.printf("%-15d %-20s %-20s Rs.%.2f%n",
-                    i + 1,
+            return;
+        }
+        
+        System.out.printf("%-15s %-20s %-20s %s%n","Transaction ID", "Date & Time", "Transaction Type", "Amount");
+        int from=0;
+        if(lastN > 0 && dateTime.size() > lastN) {
+            from = dateTime.size()-lastN;
+        }
+        
+        int j=1;
+        for(int i = from; i < dateTime.size(); i++) {
+                System.out.printf("%-15d %-20s %-20s Rs. %.2f%n",
+                    j,
                     dateTime.get(i).format(formatter),
                     transactionType.get(i),
-                    amounts.get(i));
-            }
+                    amounts.get(i)); j++;
         }
 
         System.out.println("*************************************************************************");
